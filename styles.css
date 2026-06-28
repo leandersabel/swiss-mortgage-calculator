@@ -1,8 +1,12 @@
 :root {
-  --ink: #111;
-  --muted: #767676;
-  --line: #e4e4e4;
-  --accent: #d8232a;       /* Swiss red, used sparingly */
+  --ink: #111;             /* text stays black */
+  --muted: #6c7c7f;        /* petrol-tinted grey for secondary text */
+  --line: #dbe6e8;         /* hairlines, faintly petrol */
+  --accent: #176b7c;       /* petrol blue — the anchor colour */
+  --accent-dark: #11525e;  /* hover/active petrol */
+  --accent-tint: #e8f1f3;  /* pale petrol fill */
+  --pledge: #c4892f;       /* warm amber, complements petrol; marks "Pledge" */
+  --pledge-dark: #a8741f;
   --bg: #fff;
 }
 * { box-sizing: border-box; }
@@ -19,7 +23,7 @@ body {
 main { max-width: 1060px; margin: 0 auto; padding: 36px 24px 64px; }
 
 /* header */
-header { border-top: 3px solid var(--ink); padding-top: 16px; margin-bottom: 28px; }
+header { border-top: 3px solid var(--accent); padding-top: 16px; margin-bottom: 28px; }
 h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
 .sub { color: var(--muted); margin: 0; }
 
@@ -29,11 +33,11 @@ h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px
 
 h2 {
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-  color: var(--muted); margin: 0 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--ink);
+  color: var(--accent); margin: 0 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--accent);
 }
 h3 {
   font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-  color: var(--muted); margin: 24px 0 8px;
+  color: var(--accent); margin: 24px 0 8px;
 }
 
 /* input rows — label left, value right, hairline separated */
@@ -47,7 +51,9 @@ input[type=number], input[type=text] {
   border: 1px solid var(--line); border-radius: 0; font: inherit;
   font-variant-numeric: tabular-nums; color: var(--ink); background: #fff;
 }
-input[type=number]:focus, input[type=text]:focus { outline: none; border-color: var(--ink); }
+input[type=number]:focus, input[type=text]:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint);
+}
 /* strip the up/down spinners — stepping by 1000 made no sense */
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 input[type=number]::-webkit-outer-spin-button,
@@ -73,13 +79,18 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin
 /* pension pots */
 .pot { margin: 18px 0; padding-top: 10px; border-top: 1px solid var(--line); }
 .pot-head { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
-.modes { display: flex; margin: 8px 0; border: 1px solid var(--ink); }
+.modes { display: flex; margin: 8px 0; border: 1px solid var(--accent); border-radius: 3px; overflow: hidden; }
 .mode {
-  flex: 1; padding: 6px 4px; background: #fff; border: none; border-right: 1px solid var(--ink);
-  font: inherit; font-size: 12px; cursor: pointer; color: var(--ink);
+  flex: 1; padding: 6px 4px; background: #fff; border: none; border-right: 1px solid var(--accent);
+  font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--accent);
+  transition: background .12s, color .12s;
 }
 .mode:last-child { border-right: none; }
-.mode[aria-pressed=true] { background: var(--ink); color: #fff; }
+.mode:hover:not([aria-pressed=true]) { background: var(--accent-tint); }
+.mode[aria-pressed=true] { color: #fff; }
+.mode[data-mode=none][aria-pressed=true] { background: var(--muted); }
+.mode[data-mode=withdraw][aria-pressed=true] { background: var(--accent); }
+.mode[data-mode=pledge][aria-pressed=true] { background: var(--pledge); border-color: var(--pledge); }
 .amt-toggle { display: inline-block; color: var(--accent); text-decoration: none; font-size: 12px; }
 .amt-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .amt-row[hidden] { display: none; }
@@ -92,11 +103,13 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin
 #advanced { margin-top: 8px; }
 .actions { display: flex; gap: 8px; margin-top: 24px; }
 button {
-  padding: 8px 16px; border: 1px solid var(--ink); border-radius: 0;
-  background: var(--ink); color: #fff; font: inherit; font-size: 13px; cursor: pointer;
+  padding: 8px 16px; border: 1px solid var(--accent); border-radius: 3px;
+  background: var(--accent); color: #fff; font: inherit; font-size: 13px; cursor: pointer;
+  transition: background .12s;
 }
-button.ghost { background: #fff; color: var(--ink); }
-button:hover { opacity: 0.85; }
+button:hover { background: var(--accent-dark); }
+button.ghost { background: #fff; color: var(--accent); }
+button.ghost:hover { background: var(--accent-tint); }
 
 /* result */
 .headline { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }

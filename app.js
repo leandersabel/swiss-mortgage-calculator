@@ -61,8 +61,9 @@ function readAssumptions() {
 
 // ---- chart ----
 let structureChart;
-// Swiss palette: monochrome with a single red accent
-const palette = { equity: '#111', first: '#bdbdbd', second: '#d8232a' };
+// Equity is the dark petrol; both mortgage tranches stay in the light range,
+// so colour alone groups "your equity | the bank's mortgage".
+const palette = { equity: '#11525e', first: '#bcdade', second: '#7bb3bd' };
 
 function buildCharts() {
   // Always-full-width stacked bar: the x-axis max is pinned to the price each render,
