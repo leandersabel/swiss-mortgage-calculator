@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>calc.js tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px;max-width:70ch}
+.pass{color:#2e7d5b}.fail{color:#d8232a;font-weight:700}code{background:#f0f0f3;padding:1px 4px;border-radius:4px}</style>
+</head>
+<body>
+<h1>calc.js self-tests</h1>
+<ul id="out"></ul>
+<script type="module">
+import { maxAffordable, DEFAULT_ASSUMPTIONS, equity } from './calc.js';
+const out = document.getElementById('out');
+let fails = 0;
+function ok(name, cond, detail = '') {
+  const li = document.createElement('li');
+  li.className = cond ? 'pass' : 'fail';
+  li.innerHTML = (cond ? '✓ ' : '✗ ') + name + (detail ? ` — <code>${detail}</code>` : '');
+  out.appendChild(li);
+  if (!cond) fails++;
+}
+const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
+
+// Helper to build an inputs object.
+const mk = (o) => ({ income: 0, cash: 0, securities: 0, obligations: 0,
+  pillar2: { balance: 0, amount: 0, mode: 'none' },
+  pillar3a: { balance: 0, amount: 0, mode: 'none' }, ...o });
+
+// 1. Equity-bound: 200k cash, huge income. 20% rule => 1,000,000. Hard 10% => 2,000,000.
+{
+  const r = maxAffordable(mk({ income: 1e9, cash: 200000 }));
+  ok('equity-bound max price = 1,000,000', near(r.maxPrice, 1000000, 5), r.maxPrice.toFixed(0));
+  ok('binding = equity', r.binding === 'equity');
+}
+
+// 2. Hard-equity rule bites: 100k cash + 300k pillar2 withdrawn.
+//    total equity 400k -> 20% gives 2,000,000; but hard 100k -> 10% caps at 1,000,000.
+{
+  const r = maxAffordable(mk({ income: 1e9, cash: 100000,
+    pillar2: { balance: 300000, amount: 300000, mode: 'withdraw' } }));
+  ok('hard-equity caps price at 1,000,000', near(r.maxPrice, 1000000, 5), r.maxPrice.toFixed(0));
+}
+
+// 3. Income-bound: lots of equity, modest income 120k.
+//    Budget = 0.3333*120000 = 40000/yr. Check cost at maxPrice ~= budget.
+{
+  const a = DEFAULT_ASSUMPTIONS;
+  const r = maxAffordable(mk({ income: 120000, cash: 5000000 }), a);
+  ok('binding = income', r.binding === 'income', r.binding);
+  const second = Math.max(0, r.mortgage - a.firstMortgageLimit * r.maxPrice);
+  const cost = r.mortgage * a.imputedRate + r.maxPrice * a.maintenance + second / a.amortYears;
+  ok('housing cost ≈ 33.3% of income', near(cost, 120000 * a.affordability, 50), cost.toFixed(0));
+}
+
+// 4. Withdraw beats pledge on max price (pledge keeps a bigger mortgage).
+{
+  const base = { income: 200000, cash: 150000, pillar2: { balance: 200000, amount: 200000 } };
+  const wd = maxAffordable(mk({ ...base, pillar2: { ...base.pillar2, mode: 'withdraw' } }));
+  const pl = maxAffordable(mk({ ...base, pillar2: { ...base.pillar2, mode: 'pledge' } }));
+  ok('withdraw max price ≥ pledge max price', wd.maxPrice >= pl.maxPrice - 1,
+     `wd ${wd.maxPrice.toFixed(0)} vs pl ${pl.maxPrice.toFixed(0)}`);
+  ok('pledge leaves retirement untouched', pl.retirementWithdrawn === 0);
+  ok('withdraw reduces retirement', wd.retirementWithdrawn === 200000);
+}
+
+// 5. Pillar 2 never counts as hard equity.
+{
+  const eq = equity(mk({ pillar2: { balance: 100000, amount: 100000, mode: 'withdraw' } }));
+  ok('pillar 2 not in hard equity', eq.hard === 0, `hard=${eq.hard}`);
+  ok('pillar 2 is in withdrawn', eq.withdrawn === 100000);
+}
+
+const h = document.createElement('h2');
+h.textContent = fails === 0 ? 'All tests passed ✓' : `${fails} test(s) failed ✗`;
+h.className = fails === 0 ? 'pass' : 'fail';
+document.body.appendChild(h);
+</script>
+</body>
+</html>
