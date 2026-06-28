@@ -1,15 +1,8 @@
 # Swiss Mortgage Affordability Calculator
 
-Runs the Swiss mortgage question **backwards**. Instead of "can I afford this price?", enter your household assets and income to see the **maximum property price** you could afford, how it's financed, and how the key levers shift the result.
+Runs the Swiss mortgage question **backwards**. Instead of "can I afford this price?", enter your household assets and income to see the **maximum property price** you could afford, and how it's financed.
 
 No backend, no accounts, no tracking. Inputs stay in your browser (`localStorage`) and export to / import from a text file.
-
-## The levers
-The headline lever is **Pillar 2 / Pillar 3a pension capital**:
-- **Withdraw (Vorbezug)** — moves pension money into your equity, shrinking the mortgage. Raises the affordable price, but reduces retirement capital and triggers capital-withdrawal tax.
-- **Pledge (Verpfändung)** — keeps the money invested as extra collateral. Satisfies the equity requirement without liquidating, but the mortgage stays larger, so affordability and interest are computed on more.
-
-Switch a pension pot between withdraw and pledge to see the price-vs-retirement tradeoff live.
 
 ## Rules modelled (all editable under "Advanced assumptions")
 | Rule | Default |
@@ -36,11 +29,6 @@ ES modules need to be served over HTTP (not `file://`):
 python3 -m http.server 8000
 # then open http://localhost:8000/
 ```
-
-## Deploy to GitHub Pages
-1. Push this repo to GitHub.
-2. Settings → Pages → Source: `main` branch, `/ (root)`.
-3. Open the published URL. The only external requests are the Chart.js CDN scripts.
 
 ## Disclaimer
 Indicative only. Banks' criteria differ and change. This is not financial advice.
