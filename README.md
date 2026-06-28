@@ -1,5 +1,7 @@
 # Swiss Mortgage Affordability Calculator
 
+**Live: https://leandersabel.github.io/swiss-mortgage-calculator/**
+
 Runs the Swiss mortgage question **backwards**. Instead of "can I afford this price?", enter your household assets and income to see the **maximum property price** you could afford, and how it's financed.
 
 No backend, no accounts, no tracking. Inputs stay in your browser (`localStorage`) and export to / import from a text file.
