@@ -38,8 +38,6 @@ export function equity(inputs) {
     pledged,
     pillar2Withdrawn: p2.withdrawn,
     pillar3aWithdrawn: p3.withdrawn,
-    cash: inputs.cash || 0,
-    securities: inputs.securities || 0,
   };
 }
 
@@ -91,8 +89,6 @@ export function maxAffordable(inputs, a = DEFAULT_ASSUMPTIONS) {
   return {
     maxPrice,
     binding,
-    pEquity,
-    pIncome,
     equityUsed: eq.withdrawn,
     pledgedUsed: eq.pledged,
     mortgage,
@@ -104,11 +100,5 @@ export function maxAffordable(inputs, a = DEFAULT_ASSUMPTIONS) {
     monthlyReal: annualReal / 12,
     affordabilityRatio: income > 0 ? annualImputed / income : 0,
     retirementWithdrawn: eq.pillar2Withdrawn + eq.pillar3aWithdrawn,
-    breakdown: {
-      cash: eq.cash,
-      securities: eq.securities,
-      pillar3a: (potUse(inputs.pillar3a)).withdrawn + (potUse(inputs.pillar3a)).pledged,
-      pillar2: (potUse(inputs.pillar2)).withdrawn + (potUse(inputs.pillar2)).pledged,
-    },
   };
 }

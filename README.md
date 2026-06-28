@@ -1,15 +1,15 @@
 # Swiss Mortgage Affordability Calculator
 
-A static, single-page tool that runs the Swiss mortgage question **backwards**: instead of "given this price, can I afford it?", you enter your household assets and income and it shows the **maximum property price** you could afford, how it would be financed, and how the key levers change the outcome.
+Runs the Swiss mortgage question **backwards**. Instead of "can I afford this price?", enter your household assets and income to see the **maximum property price** you could afford, how it's financed, and how the key levers shift the result.
 
-No backend, no accounts, no tracking. Inputs are kept in your browser (`localStorage`) and can be exported to / imported from a text file.
+No backend, no accounts, no tracking. Inputs stay in your browser (`localStorage`) and export to / import from a text file.
 
 ## The levers
 The headline lever is **Pillar 2 / Pillar 3a pension capital**:
 - **Withdraw (Vorbezug)** — moves pension money into your equity, shrinking the mortgage. Raises the affordable price, but reduces retirement capital and triggers capital-withdrawal tax.
-- **Pledge (Verpfändung)** — keeps the money invested and uses it as extra collateral. It satisfies the equity requirement without liquidating, but the mortgage stays larger, so affordability and interest are calculated on more.
+- **Pledge (Verpfändung)** — keeps the money invested as extra collateral. Satisfies the equity requirement without liquidating, but the mortgage stays larger, so affordability and interest are computed on more.
 
-Drag the dot on the bottom chart to see the price-vs-retirement tradeoff across the full range.
+Switch a pension pot between withdraw and pledge to see the price-vs-retirement tradeoff live.
 
 ## Rules modelled (all editable under "Advanced assumptions")
 | Rule | Default |
@@ -22,12 +22,12 @@ Drag the dot on the bottom chart to see the price-vs-retirement tradeoff across 
 | Maintenance + ancillary costs | 1% of price / year |
 | Max housing cost | 33.3% of gross income |
 
-The maximum price is the lower of two constraints — **available equity** and **income affordability** — and the app shows which one binds.
+The maximum price is the lower of two constraints — **available equity** and **income affordability**; the app shows which one binds.
 
 ## Files
 - `index.html`, `styles.css` — page and styling
-- `calc.js` — pure calculation (no DOM); `maxAffordable()` and `sensitivity()`
-- `app.js` — UI wiring, reactivity, charts ([Chart.js](https://www.chartjs.org/) + dragData plugin via CDN), localStorage, export/import
+- `calc.js` — pure calculation (no DOM); `maxAffordable()`
+- `app.js` — UI wiring, reactivity, chart ([Chart.js](https://www.chartjs.org/) via CDN), localStorage, export/import
 - `tests.html` — open in a browser to run the math self-tests
 
 ## Run locally
