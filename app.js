@@ -43,15 +43,15 @@ function readAssumptions() {
   return a;
 }
 
-// ---- charts ----
-let structureChart, affordChart;
+// ---- chart ----
+let structureChart;
 // Swiss palette: monochrome with a single red accent
-const palette = { equity: '#111', first: '#bdbdbd', second: '#d8232a', track: '#ededed' };
+const palette = { equity: '#111', first: '#bdbdbd', second: '#d8232a' };
 
 function buildCharts() {
-  // horizontal bars (indexAxis 'y') carry their value on the x axis
-  const tip = () => ({ callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.x)}` } });
-
+  // Always-full-width stacked bar: the x-axis max is pinned to the price each render,
+  // so toggling withdraw/pledge only shifts the segment boundaries — the bar never
+  // resizes and the axis never rescales (and animation is off, so nothing jumps).
   structureChart = new Chart($('chart-structure'), {
     type: 'bar',
     data: { labels: ['Financing'], datasets: [
@@ -59,18 +59,11 @@ function buildCharts() {
       { label: '1st mortgage', data: [0], backgroundColor: palette.first },
       { label: '2nd mortgage', data: [0], backgroundColor: palette.second },
     ]},
-    options: { indexAxis: 'y', responsive: true, scales: { x: { stacked: true, ticks: { callback: (v) => chf(v) } }, y: { stacked: true } }, plugins: { tooltip: tip() } },
-  });
-
-  affordChart = new Chart($('chart-afford'), {
-    type: 'bar',
-    data: { labels: ['Housing cost / income'], datasets: [
-      { label: 'Used', data: [0], backgroundColor: palette.equity },
-      { label: 'Headroom', data: [0], backgroundColor: palette.track },
-    ]},
-    options: { indexAxis: 'y', responsive: true,
-      scales: { x: { stacked: true, max: 1, ticks: { callback: (v) => (v * 100) + '%' } }, y: { stacked: true } },
-      plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${(c.parsed.x * 100).toFixed(1)}%` } } } },
+    options: {
+      indexAxis: 'y', responsive: true, animation: false,
+      scales: { x: { stacked: true, min: 0, max: 1, display: false }, y: { stacked: true } },
+      plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.x)}` } } },
+    },
   });
 }
 
@@ -88,20 +81,16 @@ function render() {
   $('r-first').textContent = chf(r.firstMortgage);
   $('r-second').textContent = chf(r.secondMortgage);
   $('r-ltv').textContent = pct(r.ltv);
-  $('r-monthly-imputed').textContent = chf(r.monthlyImputed);
+  $('r-monthly-imputed').textContent = `${chf(r.monthlyImputed)} · ${pct(r.affordabilityRatio)} of income`;
   $('r-monthly-real').textContent = chf(r.monthlyReal);
   $('r-amort').textContent = chf(r.annualAmortization);
   $('r-retirement').textContent = chf(r.retirementWithdrawn);
 
+  structureChart.options.scales.x.max = r.maxPrice || 1; // pin axis to price -> bar always full width
   structureChart.data.datasets[0].data = [r.equityUsed];
   structureChart.data.datasets[1].data = [r.firstMortgage];
   structureChart.data.datasets[2].data = [r.secondMortgage];
   structureChart.update();
-
-  const used = Math.min(1, r.affordabilityRatio);
-  affordChart.data.datasets[0].data = [used];
-  affordChart.data.datasets[1].data = [Math.max(0, 1 - used)];
-  affordChart.update();
 
   save(inputs, a);
 }

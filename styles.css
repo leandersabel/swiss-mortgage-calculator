@@ -21,7 +21,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 36px 24px 64px; }
 /* header */
 header { border-top: 3px solid var(--ink); padding-top: 16px; margin-bottom: 28px; }
 h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
-.sub { color: var(--muted); margin: 0; max-width: 78ch; }
+.sub { color: var(--muted); margin: 0; }
 
 /* two-column grid */
 .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
