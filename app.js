@@ -45,7 +45,8 @@ function readAssumptions() {
 
 // ---- charts ----
 let structureChart, affordChart;
-const palette = { equity: '#2e7d5b', first: '#3b6ea5', second: '#e0a44a' };
+// Swiss palette: monochrome with a single red accent
+const palette = { equity: '#111', first: '#bdbdbd', second: '#d8232a', track: '#ededed' };
 
 function buildCharts() {
   // horizontal bars (indexAxis 'y') carry their value on the x axis
@@ -64,8 +65,8 @@ function buildCharts() {
   affordChart = new Chart($('chart-afford'), {
     type: 'bar',
     data: { labels: ['Housing cost / income'], datasets: [
-      { label: 'Used', data: [0], backgroundColor: palette.first },
-      { label: 'Headroom', data: [0], backgroundColor: '#e3e6eb' },
+      { label: 'Used', data: [0], backgroundColor: palette.equity },
+      { label: 'Headroom', data: [0], backgroundColor: palette.track },
     ]},
     options: { indexAxis: 'y', responsive: true,
       scales: { x: { stacked: true, max: 1, ticks: { callback: (v) => (v * 100) + '%' } }, y: { stacked: true } },

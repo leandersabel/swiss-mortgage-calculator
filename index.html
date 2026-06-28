@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Swiss Mortgage Affordability — what can I afford?</title>
+  <title>What can I afford? — Swiss mortgage affordability</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,88 +15,100 @@
 
   <div class="grid">
     <!-- INPUTS -->
-    <section class="card" id="inputs">
-      <h2>Household assets &amp; income</h2>
-      <label>Gross annual household income
-        <input type="number" id="income" min="0" step="1000" value="150000"></label>
-      <label>Cash &amp; savings
-        <input type="number" id="cash" min="0" step="1000" value="200000"></label>
-      <label>Securities (stocks, funds)
-        <input type="number" id="securities" min="0" step="1000" value="0"></label>
-      <label>Existing annual loan / lease payments <span class="hint">optional</span>
-        <input type="number" id="obligations" min="0" step="500" value="0"></label>
+    <section id="inputs">
+      <h2>Assets &amp; income</h2>
+      <div class="row">
+        <span class="lbl">Income <i class="info" tabindex="0" data-tip="Gross annual income of the whole household, before tax.">i</i></span>
+        <input type="number" id="income" min="0" value="150000">
+      </div>
+      <div class="row">
+        <span class="lbl">Cash <i class="info" tabindex="0" data-tip="Cash and savings available for the purchase. Counts as hard equity.">i</i></span>
+        <input type="number" id="cash" min="0" value="200000">
+      </div>
+      <div class="row">
+        <span class="lbl">Securities <i class="info" tabindex="0" data-tip="Stocks, funds and bonds you'd liquidate. Counts as hard equity.">i</i></span>
+        <input type="number" id="securities" min="0" value="0">
+      </div>
+      <div class="row">
+        <span class="lbl">Obligations <i class="info" tabindex="0" data-tip="Existing annual loan and lease payments. They reduce how much you can afford.">i</i></span>
+        <input type="number" id="obligations" min="0" value="0">
+      </div>
 
       <div class="pot" data-pot="pillar3a">
-        <h3>Pillar 3a</h3>
-        <label>Balance <input type="number" class="bal" min="0" step="1000" value="30000"></label>
+        <div class="pot-head">Pillar 3a <i class="info" tabindex="0" data-tip="Private pension savings. Count as hard equity whether withdrawn or pledged.">i</i></div>
+        <div class="row">
+          <span class="lbl">Balance</span>
+          <input type="number" class="bal" min="0" value="30000">
+        </div>
         <div class="modes" role="radiogroup">
-          <button type="button" class="mode" data-mode="none">Don't use</button>
+          <button type="button" class="mode" data-mode="none">None</button>
           <button type="button" class="mode" data-mode="withdraw">Withdraw</button>
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
-        <a href="#" class="amt-toggle">Use partial amount ▾</a>
-        <label class="amt-row" hidden>Amount used <span class="amt-val"></span>
-          <input type="range" class="amt" min="0" max="30000" step="1000" value="30000"></label>
+        <a href="#" class="amt-toggle">Adjust amount ▾</a>
+        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="30000" step="1000" value="30000"><span class="amt-val"></span></div>
       </div>
 
       <div class="pot" data-pot="pillar2">
-        <h3>Pillar 2 (pension fund)</h3>
-        <label>Balance <input type="number" class="bal" min="0" step="1000" value="100000"></label>
+        <div class="pot-head">Pillar 2 <i class="info" tabindex="0" data-tip="Occupational pension. Cannot count toward the mandatory 10% hard equity.">i</i></div>
+        <div class="row">
+          <span class="lbl">Balance</span>
+          <input type="number" class="bal" min="0" value="100000">
+        </div>
         <div class="modes" role="radiogroup">
-          <button type="button" class="mode" data-mode="none">Don't use</button>
+          <button type="button" class="mode" data-mode="none">None</button>
           <button type="button" class="mode" data-mode="withdraw">Withdraw</button>
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
-        <a href="#" class="amt-toggle">Use partial amount ▾</a>
-        <label class="amt-row" hidden>Amount used <span class="amt-val"></span>
-          <input type="range" class="amt" min="0" max="100000" step="1000" value="100000"></label>
+        <a href="#" class="amt-toggle">Adjust amount ▾</a>
+        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="100000" step="1000" value="100000"><span class="amt-val"></span></div>
       </div>
 
-      <p><a href="#" id="toggle-adv">Advanced assumptions ▾</a></p>
+      <p class="adv-link"><a href="#" id="toggle-adv">Advanced assumptions ▾</a></p>
       <div id="advanced" hidden>
-        <label>Imputed interest rate % <input type="number" id="a-imputedRate" step="0.1" value="5"></label>
-        <label>Maintenance / ancillary % <input type="number" id="a-maintenance" step="0.1" value="1"></label>
-        <label>Max housing cost % of income <input type="number" id="a-affordability" step="1" value="33.3"></label>
-        <label>Min equity % <input type="number" id="a-minEquity" step="1" value="20"></label>
-        <label>Min hard equity % <input type="number" id="a-hardEquity" step="1" value="10"></label>
-        <label>1st mortgage limit % <input type="number" id="a-firstMortgageLimit" step="1" value="65"></label>
-        <label>Amortization years <input type="number" id="a-amortYears" step="1" value="15"></label>
-        <label>Expected real interest rate % <input type="number" id="a-realRate" step="0.1" value="2"></label>
+        <div class="row"><span class="lbl">Imputed rate %</span><input type="number" id="a-imputedRate" step="0.1" value="5"></div>
+        <div class="row"><span class="lbl">Upkeep %</span><input type="number" id="a-maintenance" step="0.1" value="1"></div>
+        <div class="row"><span class="lbl">Max cost % of income</span><input type="number" id="a-affordability" step="1" value="33.3"></div>
+        <div class="row"><span class="lbl">Min equity %</span><input type="number" id="a-minEquity" step="1" value="20"></div>
+        <div class="row"><span class="lbl">Min hard equity %</span><input type="number" id="a-hardEquity" step="1" value="10"></div>
+        <div class="row"><span class="lbl">1st mortgage limit %</span><input type="number" id="a-firstMortgageLimit" step="1" value="65"></div>
+        <div class="row"><span class="lbl">Amortization years</span><input type="number" id="a-amortYears" step="1" value="15"></div>
+        <div class="row"><span class="lbl">Real interest rate %</span><input type="number" id="a-realRate" step="0.1" value="2"></div>
       </div>
 
       <div class="actions">
-        <button type="button" id="export">Export…</button>
-        <button type="button" id="import-btn">Import…</button>
+        <button type="button" id="export">Export</button>
+        <button type="button" id="import-btn">Import</button>
         <input type="file" id="import-file" accept=".txt,.json" hidden>
         <button type="button" id="reset" class="ghost">Reset</button>
       </div>
     </section>
 
     <!-- RESULTS -->
-    <section class="card" id="results">
+    <section id="results">
       <h2>You could afford up to</h2>
       <p class="headline"><span id="max-price">—</span></p>
-      <p>Limited by <span id="binding" class="badge">—</span></p>
+      <p class="binding-line">Limited by <span id="binding" class="badge">—</span></p>
 
       <table id="breakdown">
         <tbody>
           <tr><td>Equity contributed</td><td id="r-equity"></td></tr>
-          <tr><td>Pledged (extra collateral)</td><td id="r-pledged"></td></tr>
+          <tr><td>Pledged <i class="info" tabindex="0" data-tip="Pension pledged as extra collateral. Not added to equity, so the mortgage stays larger.">i</i></td><td id="r-pledged"></td></tr>
           <tr><td>Mortgage</td><td id="r-mortgage"></td></tr>
-          <tr class="indent"><td>1st mortgage (≤ limit)</td><td id="r-first"></td></tr>
-          <tr class="indent"><td>2nd mortgage (amortized)</td><td id="r-second"></td></tr>
+          <tr class="indent"><td>1st mortgage <i class="info" tabindex="0" data-tip="Up to the 1st-mortgage limit (65% by default). No mandatory amortization.">i</i></td><td id="r-first"></td></tr>
+          <tr class="indent"><td>2nd mortgage <i class="info" tabindex="0" data-tip="The portion above the limit. Must be amortized within 15 years.">i</i></td><td id="r-second"></td></tr>
           <tr><td>Loan-to-value</td><td id="r-ltv"></td></tr>
-          <tr><td>Monthly cost (stress test, imputed)</td><td id="r-monthly-imputed"></td></tr>
-          <tr><td>Monthly cost (your real rate)</td><td id="r-monthly-real"></td></tr>
-          <tr><td>Annual amortization</td><td id="r-amort"></td></tr>
-          <tr><td>Retirement capital withdrawn</td><td id="r-retirement"></td></tr>
+          <tr><td>Monthly · stress test <i class="info" tabindex="0" data-tip="Bank's affordability test: 5% imputed rate + 1% upkeep + amortization. Not your real cost.">i</i></td><td id="r-monthly-imputed"></td></tr>
+          <tr><td>Monthly · real rate <i class="info" tabindex="0" data-tip="Your expected actual monthly outflow at the real interest rate.">i</i></td><td id="r-monthly-real"></td></tr>
+          <tr><td>Amortization / yr</td><td id="r-amort"></td></tr>
+          <tr><td>Retirement used <i class="info" tabindex="0" data-tip="Pension capital withdrawn. Reduces retirement savings and triggers withdrawal tax.">i</i></td><td id="r-retirement"></td></tr>
         </tbody>
       </table>
 
       <h3>Financing structure</h3>
-      <canvas id="chart-structure" height="120"></canvas>
+      <canvas id="chart-structure" height="80"></canvas>
       <h3>Affordability</h3>
-      <canvas id="chart-afford" height="110"></canvas>
+      <canvas id="chart-afford" height="80"></canvas>
     </section>
   </div>
 
