@@ -1,4 +1,4 @@
-import { maxAffordable, sensitivity, DEFAULT_ASSUMPTIONS } from './calc.js';
+import { maxAffordable, DEFAULT_ASSUMPTIONS } from './calc.js';
 
 const STORE_KEY = 'swiss-mortgage-calc.v1';
 const $ = (id) => document.getElementById(id);
@@ -15,9 +15,12 @@ function readInputs() {
   const pot = (name) => {
     const el = document.querySelector(`.pot[data-pot=${name}]`);
     const pressed = el.querySelector('.mode[aria-pressed=true]');
+    const balance = +el.querySelector('.bal').value || 0;
+    // A hidden partial-amount slider always means "use the full balance" (100%).
+    const partial = !el.querySelector('.amt-row').hidden;
     return {
-      balance: +el.querySelector('.bal').value || 0,
-      amount: +el.querySelector('.amt').value || 0,
+      balance,
+      amount: partial ? (+el.querySelector('.amt').value || 0) : balance,
       mode: pressed ? pressed.dataset.mode : 'none',
     };
   };
@@ -41,11 +44,12 @@ function readAssumptions() {
 }
 
 // ---- charts ----
-let structureChart, affordChart, sensChart;
-const palette = { equity: '#2e7d5b', first: '#3b6ea5', second: '#e0a44a', pledged: '#9aa3af', accent: '#d8232a' };
+let structureChart, affordChart;
+const palette = { equity: '#2e7d5b', first: '#3b6ea5', second: '#e0a44a' };
 
 function buildCharts() {
-  const tip = (label) => ({ callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.y ?? c.parsed.x ?? c.raw)}` } });
+  // horizontal bars (indexAxis 'y') carry their value on the x axis
+  const tip = () => ({ callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.x)}` } });
 
   structureChart = new Chart($('chart-structure'), {
     type: 'bar',
@@ -66,35 +70,6 @@ function buildCharts() {
     options: { indexAxis: 'y', responsive: true,
       scales: { x: { stacked: true, max: 1, ticks: { callback: (v) => (v * 100) + '%' } }, y: { stacked: true } },
       plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${(c.parsed.x * 100).toFixed(1)}%` } } } },
-  });
-
-  sensChart = new Chart($('chart-sensitivity'), {
-    type: 'line',
-    data: { datasets: [
-      { label: 'Max price', yAxisID: 'y', data: [], borderColor: palette.first, pointRadius: 0, tension: 0.15 },
-      { label: 'Operating point', yAxisID: 'y', data: [], borderColor: palette.accent, backgroundColor: '#d8232a', pointRadius: 6, pointHoverRadius: 8, showLine: false },
-      { label: 'Retirement kept', yAxisID: 'y', data: [], borderColor: palette.equity, borderDash: [5, 4], pointRadius: 0, tension: 0.15 },
-    ]},
-    options: {
-      responsive: true,
-      scales: {
-        x: { type: 'linear', title: { display: true, text: 'Pillar 2 mobilized (CHF)' }, ticks: { callback: (v) => chf(v) } },
-        y: { ticks: { callback: (v) => chf(v) } },
-      },
-      plugins: {
-        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.y)} @ ${chf(c.parsed.x)} used` } },
-        dragData: {
-          dragX: true,
-          onDrag: (e, di) => { if (di !== 1) return false; },
-          onDragEnd: (e, di, ix, value) => {
-            if (di !== 1) return;
-            const slider = document.querySelector('.pot[data-pot=pillar2] .amt');
-            slider.value = Math.max(0, Math.min(value.x, +slider.max));
-            render();
-          },
-        },
-      },
-    },
   });
 }
 
@@ -127,13 +102,6 @@ function render() {
   affordChart.data.datasets[1].data = [Math.max(0, 1 - used)];
   affordChart.update();
 
-  const pts = sensitivity(inputs, a);
-  sensChart.data.datasets[0].data = pts.map((p) => ({ x: p.mobilized, y: p.maxPrice }));
-  sensChart.data.datasets[2].data = pts.map((p) => ({ x: p.mobilized, y: p.retirementKept }));
-  // operating point = current Pillar 2 amount (only meaningful when withdrawing/pledging)
-  sensChart.data.datasets[1].data = [{ x: inputs.pillar2.amount, y: r.maxPrice }];
-  sensChart.update();
-
   save(inputs, a);
 }
 
@@ -157,6 +125,9 @@ function applyState(state) {
     const amt = el.querySelector('.amt');
     amt.max = pot.balance ?? 0;
     amt.value = pot.amount ?? 0;
+    // reveal the slider only if a partial (< full) amount was saved
+    const used = pot.mode === 'withdraw' || pot.mode === 'pledge';
+    el.querySelector('.amt-row').hidden = !(used && (pot.amount ?? 0) < (pot.balance ?? 0));
   }
   const a = state.assumptions;
   if (a) for (const k in ADV) { const el = $('a-' + k); if (el) el.value = +(a[k] * ADV[k]).toFixed(4); }
@@ -166,7 +137,10 @@ function applyState(state) {
 function setMode(potEl, mode) {
   potEl.querySelectorAll('.mode').forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-  potEl.querySelector('.amt-row').style.opacity = mode === 'none' ? 0.4 : 1;
+  // when the pot isn't used, hide the partial-amount control entirely
+  const used = mode !== 'none';
+  potEl.querySelector('.amt-toggle').hidden = !used;
+  if (!used) potEl.querySelector('.amt-row').hidden = true;
 }
 
 function syncAmtLabels() {
@@ -232,9 +206,11 @@ function importFile(file) {
 function wire() {
   document.addEventListener('input', (e) => {
     if (e.target.classList.contains('bal')) {
-      const amt = e.target.closest('.pot').querySelector('.amt');
+      const pot = e.target.closest('.pot');
+      const amt = pot.querySelector('.amt');
       amt.max = +e.target.value || 0;
-      if (+amt.value > +amt.max) amt.value = amt.max;
+      // keep a hidden (full-balance) slider tracking the balance; only clamp when partial
+      if (pot.querySelector('.amt-row').hidden || +amt.value > +amt.max) amt.value = amt.max;
     }
     render();
   });
@@ -243,6 +219,12 @@ function wire() {
     const btn = e.target.closest('.mode'); if (!btn) return;
     setMode(btn.closest('.pot'), btn.dataset.mode);
     render();
+  }));
+
+  document.querySelectorAll('.amt-toggle').forEach((link) => link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const row = link.closest('.pot').querySelector('.amt-row');
+    row.hidden = !row.hidden;
   }));
 
   $('toggle-adv').addEventListener('click', (e) => {

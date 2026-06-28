@@ -34,7 +34,8 @@
           <button type="button" class="mode" data-mode="withdraw">Withdraw</button>
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
-        <label class="amt-row">Amount used <span class="amt-val"></span>
+        <a href="#" class="amt-toggle">Use partial amount ▾</a>
+        <label class="amt-row" hidden>Amount used <span class="amt-val"></span>
           <input type="range" class="amt" min="0" max="30000" step="1000" value="30000"></label>
       </div>
 
@@ -46,7 +47,8 @@
           <button type="button" class="mode" data-mode="withdraw">Withdraw</button>
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
-        <label class="amt-row">Amount used <span class="amt-val"></span>
+        <a href="#" class="amt-toggle">Use partial amount ▾</a>
+        <label class="amt-row" hidden>Amount used <span class="amt-val"></span>
           <input type="range" class="amt" min="0" max="100000" step="1000" value="100000"></label>
         <p class="hint">Pillar 2 can't count toward the mandatory 10% "hard" equity.</p>
       </div>
@@ -60,7 +62,7 @@
         <label>Min hard equity % <input type="number" id="a-hardEquity" step="1" value="10"></label>
         <label>1st mortgage limit % <input type="number" id="a-firstMortgageLimit" step="1" value="65"></label>
         <label>Amortization years <input type="number" id="a-amortYears" step="1" value="15"></label>
-        <label>Expected real interest rate % <input type="number" id="a-realRate" step="0.1" value="1.5"></label>
+        <label>Expected real interest rate % <input type="number" id="a-realRate" step="0.1" value="2"></label>
       </div>
 
       <div class="actions">
@@ -96,9 +98,6 @@
       <canvas id="chart-structure" height="120"></canvas>
       <h3>Affordability</h3>
       <canvas id="chart-afford" height="110"></canvas>
-      <h3>Pillar 2 mobilized — price vs. retirement kept</h3>
-      <p class="hint">Drag the dot on the price line to set how much Pillar 2 you use.</p>
-      <canvas id="chart-sensitivity" height="220"></canvas>
     </section>
   </div>
 
@@ -108,7 +107,6 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-dragdata@2.3.1/dist/chartjs-plugin-dragdata.min.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

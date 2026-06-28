@@ -9,7 +9,7 @@ export const DEFAULT_ASSUMPTIONS = {
   hardEquity: 0.10,       // minimum "hard" equity (non-Pillar-2) as share of price
   firstMortgageLimit: 0.65, // 1st mortgage cap; amount above must be amortized
   amortYears: 15,         // years to amortize the 2nd mortgage down to firstMortgageLimit
-  realRate: 0.015,        // expected actual interest rate, for real monthly cost
+  realRate: 0.02,         // expected actual interest rate, for real monthly cost
 };
 
 // Resolve how much of each pension pot is mobilized and in which way.
@@ -111,24 +111,4 @@ export function maxAffordable(inputs, a = DEFAULT_ASSUMPTIONS) {
       pillar2: (potUse(inputs.pillar2)).withdrawn + (potUse(inputs.pillar2)).pledged,
     },
   };
-}
-
-// Sensitivity curve: sweep the Pillar-2 amount mobilized from 0 -> full balance,
-// keeping its current mode (withdraw/pledge). Returns points for the headline chart.
-export function sensitivity(inputs, a = DEFAULT_ASSUMPTIONS, steps = 20) {
-  const balance = inputs.pillar2?.balance || 0;
-  const mode = inputs.pillar2?.mode === 'pledge' ? 'pledge' : 'withdraw';
-  const points = [];
-  for (let i = 0; i <= steps; i++) {
-    const amount = (balance * i) / steps;
-    const probe = { ...inputs, pillar2: { balance, mode, amount } };
-    const r = maxAffordable(probe, a);
-    points.push({
-      mobilized: amount,
-      mobilizedPct: balance > 0 ? amount / balance : 0,
-      maxPrice: r.maxPrice,
-      retirementKept: balance - (mode === 'withdraw' ? amount : 0),
-    });
-  }
-  return points;
 }
