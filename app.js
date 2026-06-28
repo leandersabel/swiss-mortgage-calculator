@@ -4,6 +4,22 @@ const STORE_KEY = 'swiss-mortgage-calc.v1';
 const $ = (id) => document.getElementById(id);
 const chf = (n) => 'CHF ' + Math.round(n || 0).toLocaleString('de-CH');
 const pct = (n) => (n * 100).toFixed(1) + '%';
+// Money text fields carry thousands separators; strip them to read, add them to display.
+const num = (v) => Number(String(v).replace(/\D/g, '')) || 0;
+const group = (n) => (Number(n) || 0).toLocaleString('de-CH');
+
+// Re-format a grouped money field in place while typing, keeping the caret on the same digit.
+function groupCaret(el) {
+  const digitsBefore = el.value.slice(0, el.selectionStart).replace(/\D/g, '').length;
+  const digits = el.value.replace(/\D/g, '');
+  el.value = digits === '' ? '' : group(digits);
+  let pos = 0, seen = 0;
+  while (pos < el.value.length && seen < digitsBefore) {
+    if (/\d/.test(el.value[pos])) seen++;
+    pos++;
+  }
+  el.setSelectionRange(pos, pos);
+}
 
 // Map advanced inputs (shown as %) to assumption fields (fractions).
 const ADV = {
@@ -15,7 +31,7 @@ function readInputs() {
   const pot = (name) => {
     const el = document.querySelector(`.pot[data-pot=${name}]`);
     const pressed = el.querySelector('.mode[aria-pressed=true]');
-    const balance = +el.querySelector('.bal').value || 0;
+    const balance = num(el.querySelector('.bal').value);
     // A hidden partial-amount slider always means "use the full balance" (100%).
     const partial = !el.querySelector('.amt-row').hidden;
     return {
@@ -25,10 +41,10 @@ function readInputs() {
     };
   };
   return {
-    income: +$('income').value || 0,
-    cash: +$('cash').value || 0,
-    securities: +$('securities').value || 0,
-    obligations: +$('obligations').value || 0,
+    income: num($('income').value),
+    cash: num($('cash').value),
+    securities: num($('securities').value),
+    obligations: num($('obligations').value),
     pillar3a: pot('pillar3a'),
     pillar2: pot('pillar2'),
   };
@@ -103,14 +119,14 @@ function save(inputs, a) {
 function applyState(state) {
   if (!state) return;
   const i = state.inputs || {};
-  $('income').value = i.income ?? '';
-  $('cash').value = i.cash ?? '';
-  $('securities').value = i.securities ?? '';
-  $('obligations').value = i.obligations ?? '';
+  $('income').value = group(i.income);
+  $('cash').value = group(i.cash);
+  $('securities').value = group(i.securities);
+  $('obligations').value = group(i.obligations);
   for (const name of ['pillar2', 'pillar3a']) {
     const pot = i[name]; if (!pot) continue;
     const el = document.querySelector(`.pot[data-pot=${name}]`);
-    el.querySelector('.bal').value = pot.balance ?? 0;
+    el.querySelector('.bal').value = group(pot.balance);
     setMode(el, pot.mode || 'none');
     const amt = el.querySelector('.amt');
     amt.max = pot.balance ?? 0;
@@ -195,10 +211,11 @@ function importFile(file) {
 // ---- events ----
 function wire() {
   document.addEventListener('input', (e) => {
+    if (e.target.classList.contains('money')) groupCaret(e.target);
     if (e.target.classList.contains('bal')) {
       const pot = e.target.closest('.pot');
       const amt = pot.querySelector('.amt');
-      amt.max = +e.target.value || 0;
+      amt.max = num(e.target.value);
       // keep a hidden (full-balance) slider tracking the balance; only clamp when partial
       if (pot.querySelector('.amt-row').hidden || +amt.value > +amt.max) amt.value = amt.max;
     }
@@ -237,7 +254,7 @@ if (!restored) {
   // No saved state: default each pension pot to "withdraw the full balance".
   document.querySelectorAll('.pot').forEach((el) => {
     setMode(el, 'withdraw');
-    const bal = +el.querySelector('.bal').value || 0;
+    const bal = num(el.querySelector('.bal').value);
     const amt = el.querySelector('.amt');
     amt.max = bal;
     amt.value = bal;

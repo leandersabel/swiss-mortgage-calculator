@@ -19,26 +19,26 @@
       <h2>Assets &amp; income</h2>
       <div class="row">
         <span class="lbl">Income <i class="info" tabindex="0" data-tip="Gross annual income of the whole household, before tax.">i</i></span>
-        <input type="number" id="income" min="0" value="150000">
+        <input type="text" inputmode="numeric" class="money" id="income" value="0">
       </div>
       <div class="row">
         <span class="lbl">Cash <i class="info" tabindex="0" data-tip="Cash and savings available for the purchase. Counts as hard equity.">i</i></span>
-        <input type="number" id="cash" min="0" value="200000">
+        <input type="text" inputmode="numeric" class="money" id="cash" value="0">
       </div>
       <div class="row">
         <span class="lbl">Securities <i class="info" tabindex="0" data-tip="Stocks, funds and bonds you'd liquidate. Counts as hard equity.">i</i></span>
-        <input type="number" id="securities" min="0" value="0">
+        <input type="text" inputmode="numeric" class="money" id="securities" value="0">
       </div>
       <div class="row">
         <span class="lbl">Obligations <i class="info" tabindex="0" data-tip="Existing annual loan and lease payments. They reduce how much you can afford.">i</i></span>
-        <input type="number" id="obligations" min="0" value="0">
+        <input type="text" inputmode="numeric" class="money" id="obligations" value="0">
       </div>
 
       <div class="pot" data-pot="pillar3a">
         <div class="pot-head">Pillar 3a <i class="info" tabindex="0" data-tip="Private pension savings. Count as hard equity whether withdrawn or pledged.">i</i></div>
         <div class="row">
           <span class="lbl">Balance</span>
-          <input type="number" class="bal" min="0" value="30000">
+          <input type="text" inputmode="numeric" class="money bal" value="0">
         </div>
         <div class="modes" role="radiogroup">
           <button type="button" class="mode" data-mode="none">None</button>
@@ -46,14 +46,14 @@
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
         <a href="#" class="amt-toggle">Adjust amount ▾</a>
-        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="30000" step="1000" value="30000"><span class="amt-val"></span></div>
+        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="0" step="1000" value="0"><span class="amt-val"></span></div>
       </div>
 
       <div class="pot" data-pot="pillar2">
         <div class="pot-head">Pillar 2 <i class="info" tabindex="0" data-tip="Occupational pension. Cannot count toward the mandatory 10% hard equity.">i</i></div>
         <div class="row">
           <span class="lbl">Balance</span>
-          <input type="number" class="bal" min="0" value="100000">
+          <input type="text" inputmode="numeric" class="money bal" value="0">
         </div>
         <div class="modes" role="radiogroup">
           <button type="button" class="mode" data-mode="none">None</button>
@@ -61,7 +61,7 @@
           <button type="button" class="mode" data-mode="pledge">Pledge</button>
         </div>
         <a href="#" class="amt-toggle">Adjust amount ▾</a>
-        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="100000" step="1000" value="100000"><span class="amt-val"></span></div>
+        <div class="amt-row" hidden><input type="range" class="amt" min="0" max="0" step="1000" value="0"><span class="amt-val"></span></div>
       </div>
 
       <p class="adv-link"><a href="#" id="toggle-adv">Advanced assumptions ▾</a></p>

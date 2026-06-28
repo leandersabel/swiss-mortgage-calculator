@@ -42,12 +42,12 @@ h3 {
   gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line);
 }
 .lbl { color: var(--muted); font-size: 13px; }
-input[type=number] {
+input[type=number], input[type=text] {
   width: 130px; flex: none; text-align: right; padding: 5px 7px;
   border: 1px solid var(--line); border-radius: 0; font: inherit;
   font-variant-numeric: tabular-nums; color: var(--ink); background: #fff;
 }
-input[type=number]:focus { outline: none; border-color: var(--ink); }
+input[type=number]:focus, input[type=text]:focus { outline: none; border-color: var(--ink); }
 /* strip the up/down spinners — stepping by 1000 made no sense */
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 input[type=number]::-webkit-outer-spin-button,
