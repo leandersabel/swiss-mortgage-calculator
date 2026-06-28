@@ -99,6 +99,7 @@ function buildCharts() {
 }
 
 function render() {
+  syncAmtLabels();
   const inputs = readInputs();
   const a = readAssumptions();
   const r = maxAffordable(inputs, a);
@@ -235,7 +236,6 @@ function wire() {
       amt.max = +e.target.value || 0;
       if (+amt.value > +amt.max) amt.value = amt.max;
     }
-    if (e.target.classList.contains('amt')) syncAmtLabels();
     render();
   });
 
@@ -258,12 +258,18 @@ function wire() {
 // ---- init ----
 buildCharts();
 wire();
+let restored = false;
 const saved = localStorage.getItem(STORE_KEY);
-if (saved) { try { applyState(JSON.parse(saved)); } catch {} }
-// initialize modes/labels from the markup defaults if no saved state
-document.querySelectorAll('.pot').forEach((el) => {
-  if (!el.querySelector('.mode[aria-pressed=true]')) setMode(el, 'withdraw');
-  el.querySelector('.amt').max = +el.querySelector('.bal').value || 0;
-});
+if (saved) { try { applyState(JSON.parse(saved)); restored = true; } catch {} }
+if (!restored) {
+  // No saved state: default each pension pot to "withdraw the full balance".
+  document.querySelectorAll('.pot').forEach((el) => {
+    setMode(el, 'withdraw');
+    const bal = +el.querySelector('.bal').value || 0;
+    const amt = el.querySelector('.amt');
+    amt.max = bal;
+    amt.value = bal;
+  });
+}
 syncAmtLabels();
 render();
