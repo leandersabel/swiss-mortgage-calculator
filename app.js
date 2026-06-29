@@ -79,7 +79,11 @@ function buildCharts() {
     options: {
       indexAxis: 'y', responsive: true, animation: false,
       scales: { x: { stacked: true, min: 0, max: 1, display: false }, y: { stacked: true } },
-      plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.x)}` } } },
+      plugins: {
+        // Compact legend markers/font so all three labels stay on one line on narrow phones.
+        legend: { labels: { boxWidth: 12, boxHeight: 12, padding: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${chf(c.parsed.x)}` } },
+      },
     },
   });
 }
